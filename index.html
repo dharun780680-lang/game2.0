@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Marimba Hypsometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="canvas-container">
+      <canvas
+        id="game-canvas"
+        width="1280"
+        height="720"
+        aria-label="Marimba Hypsometer game canvas"
+      ></canvas>
+
+      <!-- Minimal HUD / State Placeholder Shell (no gameplay logic yet) -->
+      <div id="ui-overlay" aria-live="polite">
+        <header id="top-bar">
+          <div id="game-title">Marimba Hypsometer</div>
+          <div id="status-readout">
+            <span id="state-label">State: TITLE</span>
+            <span id="level-label">Level: —</span>
+            <span id="fps-label">FPS: 0</span>
+          </div>
+        </header>
+
+        <nav id="scene-controls" aria-label="Scene navigation placeholder">
+          <button type="button" data-action="title">Title</button>
+          <button type="button" data-action="level1">Level 1</button>
+          <button type="button" data-action="level2">Level 2</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular architecture loaded in dependency order (file:// and HTTP compatible) -->
+  <script src="src/config.js"></script>
+  <script src="src/canvas.js"></script>
+  <script src="src/assets.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/levels/level1.js"></script>
+  <script src="src/levels/level2.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
