@@ -156,6 +156,8 @@
         }
       }
 
+      this.renderer.update(dt);
+
       if (this.state.current === this.config.STATES.LEVEL_ACTIVE) {
         this.levels.update(dt, this.getContext());
       }
@@ -165,7 +167,7 @@
       const ctx = this.canvasManager.ctx;
       const context = this.getContext();
 
-      this.renderer.clearAndDrawBackdrop(ctx);
+      this.renderer.clearAndDrawBackdrop(ctx, this.elapsedSeconds);
 
       if (this.state.current === this.config.STATES.LEVEL_ACTIVE) {
         this.levels.render(ctx, context);

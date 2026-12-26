@@ -9,40 +9,15 @@
   class Renderer {
     constructor(config) {
       this.config = config;
+      this.environment = new MH.AmphitheaterEnvironment(config);
     }
 
-    clearAndDrawBackdrop(ctx) {
-      const w = this.config.CANVAS_WIDTH;
-      const h = this.config.CANVAS_HEIGHT;
-      const c = this.config.COLORS;
+    update(dt) {
+      this.environment.update(dt);
+    }
 
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, c.bgTop);
-      grad.addColorStop(1, c.bgBottom);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Subtle logical coordinate grid (80px spacing)
-      ctx.save();
-      ctx.strokeStyle = c.gridLine;
-      ctx.lineWidth = 1;
-      const step = 80;
-
-      ctx.beginPath();
-      for (let x = step; x < w; x += step) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-      }
-      for (let y = step; y < h; y += step) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-      }
-      ctx.stroke();
-
-      // Safe-area guide border
-      ctx.strokeStyle = c.frameBorder;
-      ctx.strokeRect(24, 24, w - 48, h - 48);
-      ctx.restore();
+    clearAndDrawBackdrop(ctx, elapsedSeconds = 0, options = {}) {
+      this.environment.render(ctx, elapsedSeconds, options);
     }
 
     drawTitlePlaceholder(ctx, elapsedSeconds) {
@@ -51,30 +26,35 @@
       const c = this.config.COLORS;
 
       ctx.save();
+      // Subtle translucent banner so the amphitheater shines through
+      ctx.fillStyle = "rgba(24, 15, 18, 0.45)";
+      ctx.strokeStyle = "rgba(217, 164, 65, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect
+        ? ctx.roundRect(w / 2 - 330, h / 2 - 145, 660, 152, 18)
+        : ctx.rect(w / 2 - 330, h / 2 - 145, 660, 152);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Gentle ambient pulse to visually confirm the rAF loop is alive
       const pulse = 0.5 + 0.5 * Math.sin(elapsedSeconds * 1.8);
 
       ctx.fillStyle = c.brass;
-      ctx.font = '600 54px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(this.config.TITLE, w / 2, h / 2 - 48);
+      ctx.font = '700 50px "Segoe UI", system-ui, sans-serif';
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 12;
+      ctx.fillText(this.config.TITLE, w / 2, h / 2 - 86);
+      ctx.shadowBlur = 0;
 
-      ctx.fillStyle = c.textMuted;
-      ctx.font = '400 20px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = `rgba(246, 239, 230, ${0.72 + pulse * 0.28})`;
+      ctx.font = '500 18px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(
-        "Project Structure Ready — Gameplay Not Implemented",
+        "Percussion Amphitheater Environment  •  Select a Level Below",
         w / 2,
-        h / 2 + 12
-      );
-
-      ctx.fillStyle = `rgba(217, 164, 65, ${0.45 + pulse * 0.45})`;
-      ctx.font = '500 16px ui-monospace, SFMono-Regular, Consolas, monospace';
-      ctx.fillText(
-        "Canvas 1280x720 (Responsive)  •  Levels Prepared: 2",
-        w / 2,
-        h / 2 + 56
+        h / 2 - 32
       );
       ctx.restore();
     }
